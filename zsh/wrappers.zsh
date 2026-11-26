@@ -148,20 +148,6 @@ psql_safe() {
 }
 alias psql=psql_safe
 
-# Decrypt ~/.aws/credentials.gpg into a tmp file.
-aws_safe() {
-    setopt localoptions localtraps
-    local tmpfile
-    tmpfile=$(_gpg_decrypt_to_tmp ~/.aws/credentials.gpg .aws_credentials) || { echo "aws: failed to decrypt credentials" >&2; return 1; }
-    trap 'rm -f "$tmpfile"' EXIT INT TERM
-
-    AWS_SHARED_CREDENTIALS_FILE="$tmpfile" command aws "$@"
-    local exit_status=$?
-    rm -f "$tmpfile"
-    return $exit_status
-}
-alias aws=aws_safe
-
 # Decrypt ~/.ssh/id_rsa.gpg into a tmp file.
 # Note: for backgrounded/detached sessions (e.g. `ssh -f`), this function
 # returns (and its cleanup trap fires) as soon as ssh forks, before the
